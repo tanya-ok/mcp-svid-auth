@@ -187,6 +187,8 @@ Verify the hash chain of audit log files written with --audit-log
 | `--min-sequence` | none | High-water mark: refuse a signed checkpoint with a lower sequence |
 | `--min-records` | none | High-water mark: refuse fewer records than this |
 | `--max-age` | none | Refuse a signed checkpoint created longer ago than this |
+| `--anchor` | none | Newest accepted signed checkpoint, kept where log writers cannot change it; the log must contain its terminal record and no older checkpoint is accepted |
+| `--update-anchor` | off | After a clean check, replace the anchor with --checkpoint if it is newer (creates the anchor when it does not exist) |
 
 Fixed values:
 

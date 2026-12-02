@@ -14,7 +14,10 @@ or the last line lacks a trailing newline; `mcp-svid-audit-verify` checks the wh
 A terminal checkpoint detects suffix deletion and chain replacement up to that checkpoint. A
 signed checkpoint carries a sequence number, a creation time and the hash of the previous
 checkpoint; a verifier that also enforces a high-water mark (`--min-sequence`, `--min-records`
-or `--max-age`) detects an older genuine checkpoint presented with a truncated log.
+or `--max-age`) detects an older genuine checkpoint presented with a truncated log. An anchor
+(`--anchor`) is the newest signed checkpoint the verifier has accepted, kept on storage the log
+writer cannot change: it supplies that high-water mark automatically, requires the log to contain
+the anchored record at its position, and moves only forward (`--update-anchor`).
 """
 
 from __future__ import annotations
@@ -458,19 +461,63 @@ def create_checkpoint(
     )
 
 
-def _ancestor_problem(lines: list[str], previous: Checkpoint) -> str | None:
+def _ancestor_problem(
+    lines: list[str], previous: Checkpoint, label: str = "previous checkpoint"
+) -> str | None:
     """The previous checkpoint's terminal record must appear at its position in this file."""
     if previous.records == 0:
         return None
     if previous.records > len(lines):
-        return "previous checkpoint covers more records than this log"
-    record = json.loads(lines[previous.records - 1])
-    if (record.get("record_id"), record_hash(record)) != (
-        previous.last_record_id,
-        previous.last_hash,
-    ):
-        return "previous checkpoint is not an ancestor of this log"
+        return f"{label} covers more records than this log"
+    try:
+        record = json.loads(lines[previous.records - 1])
+        found = (record.get("record_id"), record_hash(record))
+    except (ValueError, AttributeError):
+        return f"{label} is not an ancestor of this log"
+    if found != (previous.last_record_id, previous.last_hash):
+        return f"{label} is not an ancestor of this log"
     return None
+
+
+def anchor_problems(
+    lines: list[str], anchor: Checkpoint, checkpoint: Checkpoint | None = None
+) -> list[str]:
+    """Rollback and replacement checks against the separately stored anchor.
+
+    The log must contain the anchored terminal record at its position. A supplied checkpoint must
+    not be older than the anchor, and at the anchor's sequence it must be the anchor itself.
+    """
+    problems = []
+    problem = _ancestor_problem(lines, anchor, "anchor")
+    if problem:
+        problems.append(problem)
+    if checkpoint is not None:
+        if checkpoint.sequence < anchor.sequence:
+            problems.append(f"checkpoint sequence is below the anchor {anchor.sequence}")
+        elif checkpoint.sequence == anchor.sequence and checkpoint.digest() != anchor.digest():
+            problems.append("checkpoint differs from the anchor at the same sequence")
+    return problems
+
+
+def advance_anchor(path: Path, checkpoint: Checkpoint, current: Checkpoint | None) -> bool:
+    """Replace the anchor with a newer signed checkpoint, atomically; never moves backwards."""
+    if not checkpoint.signed or (current is not None and checkpoint.sequence <= current.sequence):
+        return False
+    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        with temporary.open("x", encoding="utf-8") as output:
+            output.write(checkpoint.to_json())
+            output.flush()
+            os.fsync(output.fileno())
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+    directory = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+    return True
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -524,6 +571,18 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="SECONDS",
         help="refuse a signed checkpoint created longer ago than this",
     )
+    parser.add_argument(
+        "--anchor",
+        type=Path,
+        help="newest accepted signed checkpoint, kept where log writers cannot change it; "
+        "the log must contain its terminal record and no older checkpoint is accepted",
+    )
+    parser.add_argument(
+        "--update-anchor",
+        action="store_true",
+        help="after a clean check, replace the anchor with --checkpoint if it is newer "
+        "(creates the anchor when it does not exist)",
+    )
     return parser
 
 
@@ -539,6 +598,16 @@ def _load_checkpoint(path: Path, public_key: Ed25519PublicKey | None, label: str
         print(f"{label} signature is missing or invalid")
         sys.exit(1)
     return checkpoint
+
+
+def _load_anchor(args: argparse.Namespace) -> Checkpoint | None:
+    """The anchor, or None when it is absent and --update-anchor will create it."""
+    if not args.anchor:
+        return None
+    if args.update_anchor and not args.anchor.exists():
+        return None
+    public_key = load_public_key(args.checkpoint_public_key)
+    return _load_checkpoint(args.anchor, public_key, "anchor")
 
 
 def _freshness_problems(
@@ -571,10 +640,16 @@ def _validate_args(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
         args.checkpoint and args.checkpoint_public_key
     ):
         parser.error("--min-sequence and --max-age need --checkpoint and --checkpoint-public-key")
-    if args.checkpoint_public_key and not (args.checkpoint or args.continues_from):
-        parser.error("--checkpoint-public-key needs --checkpoint or --continues-from")
+    if args.checkpoint_public_key and not (args.checkpoint or args.continues_from or args.anchor):
+        parser.error("--checkpoint-public-key needs --checkpoint, --continues-from or --anchor")
     if args.continues_from and len(args.files) != 1:
         parser.error("--continues-from requires exactly one log file")
+    if args.anchor and not (args.checkpoint_public_key and len(args.files) == 1):
+        parser.error("--anchor needs --checkpoint-public-key and exactly one log file")
+    if args.anchor and args.continues_from:
+        parser.error("--anchor cannot be combined with --continues-from")
+    if args.update_anchor and not (args.anchor and args.checkpoint):
+        parser.error("--update-anchor needs --anchor and --checkpoint")
 
 
 def _write(
@@ -630,6 +705,7 @@ def main(argv: list[str] | None = None) -> None:
         if args.previous_checkpoint
         else None
     )
+    anchor = _load_anchor(args)
     failed = False
     for path in args.files:
         try:
@@ -640,6 +716,13 @@ def main(argv: list[str] | None = None) -> None:
             continue
         count, problems = verify_lines(lines, checkpoint, continues_from=continues_from)
         problems += _freshness_problems(checkpoint, count, args)
+        if anchor is not None and not problems:
+            problems += anchor_problems(lines, anchor, checkpoint)
+        if args.update_anchor and checkpoint is not None and not problems:
+            try:
+                advance_anchor(args.anchor, checkpoint, anchor)
+            except OSError:
+                problems.append("anchor cannot be updated")
         if args.write_checkpoint and not problems:
             problems += _write(args.write_checkpoint, lines, args, continues_from, previous)
         for problem in problems:

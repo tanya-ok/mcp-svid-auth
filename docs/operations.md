@@ -88,9 +88,10 @@ Find a token's `jti` in the authz allow record (`jti=` in `reason`).
 | Rotate | Rename the file; the writer continues in a new file linked to the old one. Then checkpoint the old file |
 | Sign a checkpoint | `mcp-svid-audit-verify old.jsonl --write-checkpoint old.cp --signing-key checkpoint.key --previous-checkpoint last.cp` |
 | Verify | `mcp-svid-audit-verify old.jsonl --checkpoint old.cp --checkpoint-public-key checkpoint.pub --min-sequence <n>` |
+| Keep a high-water mark | `mcp-svid-audit-verify current.jsonl --checkpoint cur.cp --checkpoint-public-key checkpoint.pub --anchor /protected/anchor.json --update-anchor`. Without `--checkpoint`, `--anchor` alone accepts a log that has grown since the anchored checkpoint |
 | Verify the continuing file | `mcp-svid-audit-verify current.jsonl --continues-from old.cp --checkpoint-public-key checkpoint.pub` |
 
-Keep the checkpoint signing key away from the hosts that write logs, for example on an offline host or in a separate signing job. Record the latest sequence number and record count outside the log host and pass them as `--min-sequence` or `--min-records`, so an older genuine checkpoint presented with a truncated log is detected. `--max-age SECONDS` refuses old checkpoints. The audit record format is the [audit event contract](architecture/contracts/audit-event.md).
+Keep the checkpoint signing key away from the hosts that write logs, for example on an offline host or in a separate signing job. Keep the anchor file where those hosts and the log storage cannot write, for example storage with write-once retention or a second host that only the verifier can reach; whoever can roll the anchor back can hide a rollback of the log. Record the latest sequence number and record count outside the log host and pass them as `--min-sequence` or `--min-records`, so an older genuine checkpoint presented with a truncated log is detected. `--max-age SECONDS` refuses old checkpoints. The audit record format is the [audit event contract](architecture/contracts/audit-event.md).
 
 ## Probes and metrics
 
