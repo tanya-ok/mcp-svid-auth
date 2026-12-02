@@ -17,7 +17,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID
 
 from scripts import kubernetes_demo as lab
 from scripts import lab_tls, run_demo
-from scripts.lab_runtime import SERVICES, DemoRuntimeError
+from scripts.lab_runtime import SERVICES
 
 DIGEST = "sha256:" + "a" * 64
 IMAGES = {"auth": "auth-image" + "@" + DIGEST, "fhir": "fhir-image" + "@" + DIGEST}
@@ -135,6 +135,7 @@ def test_every_https_server_gets_a_certificate_and_every_pod_trusts_the_lab_ca()
         assert ("tls" in mounts) == (name in lab_tls.SERVERS)
         env = {e["name"]: e["value"] for e in pod["containers"][0]["env"]}
         assert env["NODE_EXTRA_CA_CERTS"] == lab_tls.CA_FILE
+        assert env["SVID_LAB_ISSUER"] == "https://authz:8100"
         assert "NODE_TLS_REJECT_UNAUTHORIZED" not in env
 
 
@@ -160,40 +161,3 @@ def test_url_policy_relaxation_fails_the_scenario(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(run_demo, "command", lambda *args, **kwargs: relaxed)
     with pytest.raises(run_demo.DemoError, match="relaxed"):
         run_demo.agent()
-
-
-GATEWAY = 'x\nconst issuer = "http://authz:8100";\ny\n'
-PROBE = (
-    'ISSUER = "http://authz:8100"\n'
-    'wrong = token("http://notes-a:8101/mcp", "notes:read")\n'
-    "    result = httpx2.post(\n"
-    '        ISSUER + "/token",\n'
-    "        timeout=10,\n"
-    "        trust_env=False,\n"
-    "        data={\n"
-)
-
-
-def stage(tmp_path: Path, gateway: str = GATEWAY, probe: str = PROBE) -> Path:
-    (tmp_path / "fhir-gateway.mjs").write_text(gateway)
-    (tmp_path / "probe_fhir.py").write_text(probe)
-    return tmp_path
-
-
-def test_staged_fhir_sources_use_https_and_the_lab_ca(tmp_path: Path) -> None:
-    lab.adapt_fhir_sources(stage(tmp_path))
-    gateway = (tmp_path / "fhir-gateway.mjs").read_text()
-    probe = (tmp_path / "probe_fhir.py").read_text()
-    assert "http://" not in gateway + probe
-    assert f'cafile="{lab_tls.CA_FILE}"' in probe
-    assert "verify=False" not in probe
-    again = probe
-    lab.adapt_fhir_sources(tmp_path)
-    assert (tmp_path / "probe_fhir.py").read_text() == again
-
-
-def test_changed_fhir_sources_stop_the_build_instead_of_silently_staying_on_http(
-    tmp_path: Path,
-) -> None:
-    with pytest.raises(DemoRuntimeError, match="TLS edits"):
-        lab.adapt_fhir_sources(stage(tmp_path, gateway="const issuer = issuerFromEnv();\n"))
