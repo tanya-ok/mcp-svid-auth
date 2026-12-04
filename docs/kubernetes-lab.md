@@ -48,9 +48,8 @@ as Secrets; nothing is written to disk and the review preview holds placeholders
 Servers use `--tls-cert` and `--tls-key`, clients use `--ca-file` (Node uses
 `NODE_EXTRA_CA_CERTS`) and the agents name each in-cluster host with
 `--allow-private-host`. Certificate and hostname verification are never disabled.
-The FHIR repository still pins a plain HTTP issuer in its gateway and probe, so the
-build edits the staged copy of those two files to `https` and fails if they change;
-the checkout is not modified.
+The FHIR gateway and probe read the issuer from `SVID_LAB_ISSUER` (HTTPS only), which
+every lab pod sets to `https://authz:8100`; the build no longer edits the FHIR sources.
 
 Two ValidatingAdmissionPolicies in `scripts/lab_admission.py` limit the lab
 namespaces: a pod or workload controller must use a ServiceAccount on the allow
@@ -273,3 +272,18 @@ Primary references: [k3s CNCF project](https://www.cncf.io/projects/k3s/),
 [k3s release and embedded versions](https://github.com/k3s-io/k3s/releases/tag/v1.37.1+k3s1),
 [SPIRE PSAT attestation](https://github.com/spiffe/spire/blob/v1.15.3/doc/plugin_server_nodeattestor_k8s_psat.md),
 [SPIRE Kubernetes workload attestation](https://github.com/spiffe/spire/blob/v1.15.3/doc/plugin_agent_workloadattestor_k8s.md).
+
+## Validation on 2026-12-02
+
+Same instance, `svid-prod-lab`, with the bridge (revision `edb26dc`) and a copy of the FHIR repository (revision `c49cfe2`) passed through `SVID_LAB_REPO_*`. The build no longer edits the FHIR sources.
+
+| Stage | Result |
+|---|---|
+| Fresh stack, `run_demo` | 22 of 22 passed |
+| Rerun on the same stack | 22 of 22 passed |
+| Rerun with the protected-checkpoint check in scenario 14 | 22 of 22 passed |
+| Unmodified FHIR checkout, two attempts | Failed at scenario 15 both times |
+
+With the FHIR checkout unmodified the gateway exits at start with `scope_configuration_invalid`: `deploy/kubernetes/fhir-gateway.mjs` lists 3 tools in `toolScopes` and the server registers 15. After that is fixed, the probe is denied with a record-authorization error: the gateway grant names one synthetic record and `probe_fhir.py` asks for `demo-001`. The passing runs used a copy with every registered tool listed in `toolScopes` as `fhir:read`, and the grant changed to `demo-001`. The checkout itself was not edited; the same two changes are needed upstream.
+
+Valkey and OpenBao were exercised in the same VM, as containers pinned by digest (Valkey 9.2.1, OpenBao 2.7.3), through small wrapper scripts named `valkey-server` and `bao` so the existing tests started them unchanged. The state-store suite passed 9 of 9 on Valkey and the transit suite 10 of 10 on OpenBao (4 of them start a server). These are single-node dev servers: no HA, no persistence and no TLS to OpenBao were tested.

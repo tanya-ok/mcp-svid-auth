@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from mcp_svid_auth.audit import create_checkpoint, verify_lines
+from scripts.audit_anchor_check import protected_checkpoint_outcomes
 from scripts.kubernetes_demo import admission_verdicts, compose_command, repo_path
 from scripts.lab_runtime import DemoRuntimeError
 
@@ -361,7 +362,14 @@ def scenarios(record: Any) -> None:  # noqa: PLR0915 - numbered demonstration
         require(bool(verify_lines(lines[:-1], checkpoint)[1]), "tail deletion not detected")
         (DEPLOY / f".data/{service}.jsonl").write_text("\n".join(lines) + "\n")
         (DEPLOY / f".data/{service}.checkpoint.json").write_text(checkpoint.to_json())
-    record(14, "audit links verify; checkpoint detects tail deletion")
+        outcomes = protected_checkpoint_outcomes(lines)
+        failed = sorted(name for name, passed in outcomes.items() if not passed)
+        require(not failed, f"protected checkpoint check failed for {service}: {failed}")
+    record(
+        14,
+        "audit links verify; signed checkpoint and separate anchor detect tail deletion, "
+        "rollback and replacement",
+    )
     fhir_log = command(["logs", "--no-log-prefix", "fhir"]).splitlines()
     fhir_before = sum(FHIR_RECORD_MARKER in line for line in fhir_log)
     for number, mode, service in (

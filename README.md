@@ -33,8 +33,8 @@ MCP client configs often hold long-lived static keys:
 | Opt-in DPoP binds a token to the agent's key, so a stolen token alone is refused. Verified over real HTTPS sockets in offline tests | `dpop.py`, `tests/test_https_end_to_end.py`, [security notes](docs/security.md#sender-constrained-tokens-dpop) |
 | Both servers serve HTTPS, optionally with client certificate verification; outbound clients can trust a private CA without disabling verification | `tls.py`, `tests/test_tls_listeners.py` |
 | Revoked token `jti` values and blocked SPIFFE IDs are refused within a stated poll bound; unreadable revocation state fails closed. Optional per-token tool call limit | `revocation.py`, `tests/test_revocation.py`, `tests/test_revocation_files.py` |
-| Replicas share SVID `jti`, DPoP proof and call-count state and authz request budgets through Valkey or Redis; store errors deny | `state.py`, `tests/test_shared_state.py` |
-| Authz needs an explicit key source: a persistent key file, an OpenBao or Vault transit signer, or a development-only ephemeral key | `signing_keys.py`, `signers.py`, `tests/test_signing_key_file.py`, `tests/test_transit_signer.py` |
+| Replicas share SVID `jti`, DPoP proof and call-count state and authz request budgets through Valkey or Redis (tests run against Valkey 9.2.1 and Redis 7.2.7); store errors deny | `state.py`, `tests/test_shared_state.py` |
+| Authz needs an explicit key source: a persistent key file, an OpenBao or Vault transit signer (dev-mode servers: OpenBao 2.7.3, Vault 2.1.1), or a development-only ephemeral key | `signing_keys.py`, `signers.py`, `tests/test_signing_key_file.py`, `tests/test_transit_signer.py` |
 | Liveness and readiness probes report policy, trust bundle, revocation, signer, store and JWKS state; `--metrics` serves Prometheus counters with bounded labels | `/healthz`, `/readyz`, `/metrics`, `metrics.py` |
 
 Targets the [MCP authorization spec, revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) (checked 2026-10-04): Protected Resource Metadata (RFC 9728), resource indicators (RFC 8707), audience validation, no token passthrough.

@@ -10,6 +10,7 @@ Each authz and tool decision is one JSON record with a random ID, previous ID an
 | Links plus a separately trusted terminal checkpoint | Those attacks plus changed terminal record, suffix deletion, or chain replacement up to the checkpoint | Events never logged, events after the checkpoint, a dishonest writer, or a checkpoint the attacker can also replace |
 | Links plus a signed checkpoint verified with `--checkpoint-public-key` | Those attacks plus a replaced or rebuilt checkpoint, wherever it is stored | An older genuine checkpoint presented with a log truncated to it; events never logged, events after the checkpoint, a dishonest writer, or a stolen checkpoint signing key |
 | Signed checkpoint plus a high-water mark (`--min-sequence`, `--min-records`, `--max-age`) | Those attacks plus a stale genuine checkpoint with a truncated log | Events never logged, a dishonest writer, a stolen signing key, or a high-water mark kept where the attacker can change it |
+| Signed checkpoint plus an anchor (`--anchor`) | Those attacks without the operator remembering a number: rollback to any older genuine checkpoint, truncation below the anchor, and a rebuilt chain with different history, even when the log has grown since | Events never logged, a dishonest writer, a stolen signing key, or an anchor file the attacker can replace or roll back |
 
 An unsigned checkpoint (version 1) contains the format version, record count, last record ID and last record hash. Its security comes from independently protected storage and a trusted capture process.
 
@@ -32,6 +33,12 @@ Verify the exact captured log against that retained baseline:
 ```sh
 mcp-svid-audit-verify notes-a.jsonl --checkpoint /trusted/notes-a.checkpoint.json
 mcp-svid-audit-verify notes-a.jsonl --checkpoint notes-a.checkpoint.json --checkpoint-public-key checkpoint.pub
+```
+
+An anchor is the newest signed checkpoint a verifier has accepted, stored where the log writer and anyone who can change the log have no write access (the signing key lives elsewhere again). `--anchor anchor.json --checkpoint-public-key checkpoint.pub` requires the log to contain the anchored terminal record at its position, so a log that only grew since then still verifies, while truncation below it, a rebuilt chain with different history and an older genuine checkpoint are refused. A presented `--checkpoint` must not have a lower sequence than the anchor, and at the same sequence it must be the anchor. After a clean check, `--update-anchor` replaces the anchor with the presented checkpoint when it is newer (and creates the anchor on first use); the replacement is atomic and never moves backwards, and a failed check leaves the anchor untouched.
+
+```sh
+mcp-svid-audit-verify notes-a.jsonl --checkpoint notes-a.checkpoint.json --checkpoint-public-key checkpoint.pub --anchor /protected/notes-a.anchor.json --update-anchor
 ```
 
 Without `--checkpoint-public-key` a signed checkpoint is compared by terminal state only, exactly like an unsigned one. Add `--min-sequence N` (the last sequence you recorded), `--min-records N` or `--max-age SECONDS` to refuse an older genuine checkpoint presented with a truncated log.
@@ -58,4 +65,4 @@ A restarted writer resumes the existing file. Do not rename while the writer is 
 
 Client errors are fixed strings. Audit reasons contain fixed descriptions or exception class names, never exception messages. Unverified subjects are recorded as `unverified:sha256:<digest prefix>`; JWT-SVID IDs are correlated using `svid_jti_sha256=<digest prefix>`, without retaining arbitrary claim text. Issued access token `jti` values are written in clear in authz allow records so they can be revoked; they are identifiers, not credentials. Unknown tool names are not echoed into the audit. No access token, assertion or private key belongs in a report.
 
-The live demo saves the notes-a and notes-b chains and checkpoints in ignored `deploy/.data/`, then proves that deleting the last record fails against the captured checkpoint. These colocated checkpoints are demonstration artifacts, not a trusted archival system.
+The live demo saves the notes-a and notes-b chains and checkpoints in ignored `deploy/.data/`, then proves that deleting the last record fails against the captured checkpoint. These colocated checkpoints are demonstration artifacts, not a trusted archival system. The same scenario also signs checkpoints with a key that exists only in the demo process, keeps the anchor in a private temporary directory outside the cluster, and checks that tail deletion, rollback to an older genuine checkpoint and a rebuilt chain are refused while an older checkpoint is accepted when no anchor is consulted.
