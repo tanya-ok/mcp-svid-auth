@@ -265,6 +265,8 @@ def build_from_context(context: Path) -> dict[str, str]:
         )
         if name == "mcp-spiffe-bridge":
             files += ["tsup.config.ts", "pnpm-workspace.yaml"]
+        if name == "hipaa-fhir-mcp":
+            files += ["pnpm-workspace.yaml"]
         for filename in files:
             shutil.copyfile(source / filename, destination / filename)
         shutil.copytree(source / "src", destination / "src", dirs_exist_ok=True)

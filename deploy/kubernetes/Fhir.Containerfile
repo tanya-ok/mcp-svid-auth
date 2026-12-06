@@ -6,8 +6,8 @@ COPY mcp-spiffe-bridge/src src
 COPY mcp-spiffe-bridge/tsconfig.json mcp-spiffe-bridge/tsup.config.ts ./
 RUN pnpm build && pnpm prune --prod
 WORKDIR /fhir
-COPY hipaa-fhir-mcp/package.json hipaa-fhir-mcp/pnpm-lock.yaml ./
-RUN npm install --global pnpm@10.33.2 && pnpm install --frozen-lockfile
+COPY hipaa-fhir-mcp/package.json hipaa-fhir-mcp/pnpm-lock.yaml hipaa-fhir-mcp/pnpm-workspace.yaml ./
+RUN npm install --global pnpm@12.14.0 && pnpm install --frozen-lockfile
 COPY hipaa-fhir-mcp/src src
 COPY hipaa-fhir-mcp/tsconfig.json ./
 RUN pnpm build && pnpm prune --prod

@@ -123,6 +123,8 @@ def test_private_umask_cannot_make_public_image_code_unreadable(
         )
         if name == "mcp-spiffe-bridge":
             files += ["tsup.config.ts", "pnpm-workspace.yaml"]
+        if name == "hipaa-fhir-mcp":
+            files += ["pnpm-workspace.yaml"]
         for filename in files:
             (repository / filename).write_text("public fixture\n")
         if name == "hipaa-fhir-mcp":
