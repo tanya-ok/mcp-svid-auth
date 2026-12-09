@@ -4,7 +4,7 @@ Small, focused changes are welcome. Read `docs/production-readiness.md` for open
 
 ## Setup and checks
 
-```sh
+```fish
 uv sync --locked
 make check
 ```
@@ -16,7 +16,7 @@ make check
 - Read [AGENTS.md](AGENTS.md). Do not weaken a security invariant; any change that touches one needs a test proving it still holds.
 - Use synthetic data only: `example.org` trust domains, runtime-generated keys, no real tokens, JWKS, join tokens or personal data.
 - English only. No em dashes or en dashes.
-- Commit format `type(scope): Subject`, scope optional. Types: `feat fix docs test chore ci refactor security perf`. Capitalized subject, no trailing period.
+- Commit format `type(scope): Subject`. Types: `feat fix docs ci chore refactor test security perf` (`security`, never `sec`). Capitalized subject, no trailing period, about 50 to 72 characters.
 - Never bypass hooks with `--no-verify`.
 
 ## Security issues

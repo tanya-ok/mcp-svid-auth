@@ -72,13 +72,21 @@ Any change that touches one of these needs a test that proves the invariant stil
 - Dependencies: upper-bound every major; images pinned by digest; GitHub Actions pinned by full commit SHA with a version comment.
 - No em dashes or en dashes anywhere, including code, docs and commit messages. Use a plain hyphen.
 - English only in the repository.
+- Shell examples for the maintainer use fish syntax.
+- `examples/typescript-client` uses npm on purpose: it shows a plain npm consumer. Any new Node code uses pnpm. JS or TS there follows the repo's existing checks (`npm ci --ignore-scripts` and `make interop`, as in CI); do not add ESLint or Prettier.
 
 ## Commits
 
-- Format `type: Subject`, where type is one of `feat fix docs test chore ci refactor security perf`. Capitalized subject, no trailing period.
+- Format `type(scope): Subject`, where type is one of `feat fix docs ci chore refactor test security perf` (`security`, never `sec`). Capitalized subject, no trailing period, about 50 to 72 characters.
 - Small logical commits; each should pass `make check` on its own.
 - Never bypass hooks (`--no-verify`). If a hook fails, fix the cause.
 - Normal pushes only. `main` is protected against force pushes and deletion.
+
+## Model routing
+
+- Bulk mechanical work (reading many files, classification, summaries, first drafts) goes to a local model when one is available. Design decisions and the final review stay with the strongest available model and a human reviewer.
+- Optional local helpers, not required for contributors: `ask-local` (one local model call over files or stdin), `quorum` (several local models answer one design question, a chair summarizes), `pair` (an independent second reader for a brief). They are personal scripts of the maintainer and are not part of this repository; the `scripts/quorum*.py` files here are unrelated. Without them, do the work directly.
+- Local model output is a draft: spot-check it against the source and never present it as verified.
 
 ## Out of scope for agents
 
