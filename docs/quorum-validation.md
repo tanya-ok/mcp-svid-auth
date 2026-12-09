@@ -43,8 +43,7 @@ Follow-up `svid-1s1` tracks completion of the full live portfolio review.
 
 ## Reproduction and artifacts
 
-See [the operator guide](quorum.md), [offline presentation](quorum-demo/index.html),
-and [real-provider synthetic presentation](quorum-provider-smoke/index.html).
+See [the operator guide](quorum.md) and [offline presentation](quorum-demo/index.html).
 The raw packets remain in ignored `var/quorum/`. No Kubernetes runtime, AWS resources,
 GitHub settings, source behavior or provider authentication configuration was changed.
 No automatic task promotion or publication was performed by this validation.

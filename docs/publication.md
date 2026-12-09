@@ -37,8 +37,7 @@ runtime module, private-identifier scan and checksums passed. All five installed
 console scripts started from a separate Python 3.12.12 environment. The installed
 audit verifier accepted a complete synthetic chain and refused tail deletion
 against its checkpoint. This is packaging and verifier evidence, not a fresh
-SPIRE integration run. The [portfolio readiness page](portfolio-publication-readiness.md)
-records current demo evidence and publication scope.
+SPIRE integration run.
 
 ## Shared-lab increment on 2026-10-06
 
@@ -65,7 +64,7 @@ Historical, superseded by [Current state on 2026-10-13](#current-state-on-2026-1
 
 For current evidence and boundaries, see [shared lab](kubernetes-lab.md),
 [passwordless identity](passwordless-identity.md) and
-[portfolio development plan](portfolio-development-plan.md).
+[development plan](development-plan.md).
 
 ## Earlier recorded checks on 2026-10-05
 

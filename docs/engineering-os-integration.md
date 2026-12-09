@@ -156,10 +156,6 @@ source; a present multi-repository collision or tracker incompatibility is not
 established. No finding was automatically promoted to a defect or implementation.
 The existing `eos-nmy` tasks are operator-authored design investigations.
 
-See the [interactive quorum record](quorum-engineering-os/index.html),
-[full reviews](quorum-engineering-os/report.json), and
-[event journal](quorum-engineering-os/events.jsonl).
-
 Validation of coordinator changes: 493 tests passed, lint/types/generated docs
 passed, and the documentation build passed. Engineering OS application behavior
 was not changed or retested by this research task.
@@ -176,7 +172,7 @@ so this is not a total-cost or total-token claim for both attempts.
 No Kimi vote was accepted and the original unresolved finding is unchanged.
 Further paid retries were stopped. A follow-up adapter change now preserves
 safe validation categories and usage for schema failures without retaining raw
-response content. See the [failure record](quorum-engineering-os/kimi-failure.json).
+response content.
 Follow-up remains open as `svid-3ve`.
 
 
@@ -188,7 +184,7 @@ remains unresolved. The accepted request used 8,114 input and 742 output tokens
 (8,856 total). A separate synthetic JSON connectivity check used 62 tokens.
 These counts do not include the earlier failed requests.
 
-See the [accepted peer record](quorum-engineering-os/kimi.json). New live run
+New live run
 manifests now require Kimi across all six projects. The prepared portfolio run
 `20261007T122242280168Z` contains mcp-svid-auth, hipaa-fhir-mcp,
 mcp-spiffe-bridge, ecs-contract, ciso-assistance (since renamed IT GRC) and
