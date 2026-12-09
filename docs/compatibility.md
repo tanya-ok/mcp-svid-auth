@@ -12,6 +12,8 @@ This is a reproducible reference flow for JWT-SVID client authentication and MCP
 | [MCP Client Credentials extension, draft](https://github.com/modelcontextprotocol/ext-auth/blob/main/specification/draft/oauth-client-credentials.mdx) | Uses the `client_credentials` grant | The extension's generic `private_key_jwt` / client-secret profile is separate. A JWT-SVID has a distinct assertion type and trust model. This server does not advertise generic methods it does not implement |
 | RFC 9068 access token | ES256, `typ: at+jwt`, required issuer, audience, expiry and issue time; one resource audience | Locally verified bearer tokens, no introspection or immediate revocation |
 
+Revision -03 of the draft was published on 2026-11-02. This project was written and tested against -02; conformance with -03 has not been reviewed yet.
+
 Do not rename `spiffe_jwt` to `private_key_jwt` to make an SDK accept it. The latter authenticates a registered client key; this flow validates a workload assertion against a separately trusted SPIFFE bundle.
 
 ## Independently exercised client
