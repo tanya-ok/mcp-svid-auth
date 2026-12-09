@@ -11,6 +11,7 @@ docs_dir = "docs"
 site_dir = "site"
 extra_css = ["assets/overview.css"]
 
+exclude_docs = "engineering-os-integration.md"
 nav = [
   { "Home" = "index.md" },
   { "Start locally" = "quickstart.md" },
@@ -36,16 +37,10 @@ nav = [
 ] },
   { "Development and evidence" = [
   { "Publication validation" = "publication.md" },
-  { "Portfolio readiness" = "portfolio-publication-readiness.md" },
   { "Development plan" = "development-plan.md" },
-  { "Portfolio plan" = "portfolio-development-plan.md" },
   { "Review quorum" = "quorum.md" },
-  { "Engineering OS integration" = "engineering-os-integration.md" },
-  { "Quorum implementation evidence" = "quorum-implementation-2026-10-07.md" },
-  { "Six-project review" = "portfolio-quorum-2026-10-07.md" },
   { "Dated evidence" = [
     { "Cost budgets and rotation" = "auth-cost-rotation.md" },
-    { "Portfolio checkpoint 2026-10-07" = "portfolio-checkpoint-2026-10-07.md" },
     { "Quorum validation" = "quorum-validation.md" },
   ] },
 ] },

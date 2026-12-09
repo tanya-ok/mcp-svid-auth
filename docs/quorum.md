@@ -133,8 +133,7 @@ Limits remain 100 files, 60,000 bytes per file and 180,000 source characters.
 `omitted` lists rejected selected files, not every file outside the allowlist.
 Source hashes, HEAD and dirty status describe the reviewed working-tree snapshot.
 
-See [the Engineering OS integration review](engineering-os-integration.md) and
-[the six-project review](portfolio-quorum-2026-10-07.md) for coverage and results.
+See [the Engineering OS integration review](https://github.com/tanya-ok/mcp-svid-auth/blob/main/docs/engineering-os-integration.md) for coverage and results.
 
 Claude runs with safe mode and an empty explicit MCP configuration. Source-only
 runs disable all its tools. Codex runs in a temporary directory with user
@@ -173,11 +172,6 @@ They do not protect against someone who can rewrite the whole run directory.
 Raw packets and provider reviews stay ignored. Share only an inspected export.
 The checked-in [synthetic demonstration](quorum-demo/index.html) is
 explicitly labeled; it must not be presented as a model review of these projects.
-
-The [real-provider smoke record](quorum-provider-smoke/index.html) captures an
-actual Claude / Codex / Claude cycle on the same tiny synthetic source. Its
-separate [event journal](quorum-provider-smoke/events.jsonl) records the three
-completed calls. This demonstrates the orchestration, not a completed portfolio audit.
 
 Tests cover fabricated evidence, missing/duplicate votes, out-of-order stages,
 snapshot changes, disputes, mode confusion, concurrent writers, process failure,
