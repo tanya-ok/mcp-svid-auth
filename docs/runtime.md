@@ -54,7 +54,7 @@ are staged; no Git history, task databases or credentials are copied.
 | mcp-svid-auth | Python checks and CLI | Shared Lima/k3s/containerd lab |
 | mcp-spiffe-bridge (not yet published) | Node.js library and TLS demo | Embedded in the shared FHIR gateway |
 | hipaa-fhir-mcp | Node.js stdio and Desktop bundle | Shared FHIR namespace |
-| it-grc (not yet public) | Python standard-library bridge and CLI | CISO Assistant CE on k3s in its own `it-grc` Lima VM |
+| it-grc | Python standard-library bridge and CLI | CISO Assistant CE on k3s in its own `it-grc` Lima VM |
 | ecs-contract | Independent Python CLI and AWS ECS | Separate `ecs-contract` Lima/containerd VM |
 | engineering-os | Node.js retrieval and dashboard, local Beads | No container required |
 

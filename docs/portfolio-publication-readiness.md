@@ -106,7 +106,7 @@ scans returned zero findings. These checks are identifier evidence only.
 
 Updated on 2026-10-13. Publication of the `codex/kubernetes-security-lab` branch
 and of the bridge remains a separate maintainer decision. CISO Assistance was
-renamed IT GRC (`it-grc`, not yet public) and is licensed under Apache-2.0. It
+renamed IT GRC (`it-grc`) and is licensed under Apache-2.0. It
 runs the unmodified CISO Assistant Community edition in its own Lima VM, not in
 the security lab, and takes the lab demo report as input. The ECS live
 deployment and teardown passed on a personal account. Native Claude Desktop

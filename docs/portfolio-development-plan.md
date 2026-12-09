@@ -34,7 +34,7 @@ The local operator can use the base viewer or enable the human sign-in profile w
 
 ## Optional evidence-oriented demonstration
 
-The separate IT GRC project (`it-grc`, not yet public; formerly
+The separate IT GRC project (`it-grc`; formerly
 `ciso-assistance`) pushes executed lab evidence into the unmodified CISO
 Assistant Community edition (CE), used as the GRC system of record. CE runs on
 k3s in its own Lima VM, `it-grc`, not in the shared security-lab VM. Its input
