@@ -19,7 +19,7 @@ Report a vulnerability privately to the repository owner through GitHub private 
 ## Known limitations
 
 - The lab runs on Kubernetes (k3s on containerd) inside a Lima VM. The SPIRE agent uses the Kubernetes workload attestor with namespace and ServiceAccount selectors. No containerd or other runtime socket is mounted into SPIRE or application pods; application pods receive only the Workload API socket. The SPIRE agent has root and host PID access inside the VM, and anyone who can start a pod with an authorized ServiceAccount can assume its identity. See `docs/security.md` and `docs/kubernetes-lab.md`.
-- JWT-SVID replay: authz defaults to `--svid-replay reject` (each `jti` once, shared by replicas with `--state-store-url`), but the lab runs `allow-reuse-within-lifetime` because the SPIRE 1.15.3 agent re-serves cached SVIDs. There a stolen SVID is usable until it expires.
+- JWT-SVID replay: authz defaults to `--svid-replay reject` (each `jti` once, shared by replicas with `--state-store-url`), but the lab runs `allow-reuse-within-lifetime` because the SPIRE 1.16.1 agent re-serves cached SVIDs. There a stolen SVID is usable until it expires.
 - Authz needs a key file, an OpenBao or Vault transit signer, or the development-only `--dev-ephemeral-signing-key`. No cloud KMS adapter.
 - Both servers support HTTPS and mTLS, but the lab cluster network still runs plain HTTP.
 - No ServiceAccount admission policy: anyone allowed to use an authorized ServiceAccount obtains its identity.

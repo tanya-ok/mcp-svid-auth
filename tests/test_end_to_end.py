@@ -57,7 +57,7 @@ async def test_valid_flow_calls_both_tools(world_factory: Any) -> None:
 
 async def test_intruder_gets_no_token(world_factory: Any) -> None:
     async with world_factory() as world:
-        with pytest.raises(TokenRequestError, match="unauthorized_client"):
+        with pytest.raises(TokenRequestError, match="401 invalid_client"):
             await fetch_access_token(
                 SERVER_A,
                 world.spire.source_for(INTRUDER),

@@ -67,7 +67,16 @@ def test_scope_beyond_policy_is_rejected(authz: AuthzServer, spire: LocalSvidIss
 
 def test_spiffe_id_not_allowlisted(authz: AuthzServer, spire: LocalSvidIssuer) -> None:
     status, body = _post(authz, _form(spire.mint(INTRUDER, ISSUER)))
-    assert (status, body["error"]) == (400, "unauthorized_client")
+    assert (status, body["error"]) == (401, "invalid_client")
+    assert body["error_description"] == "SPIFFE ID is not allowlisted"
+
+
+def test_unlisted_client_id_matching_svid_is_refused(
+    authz: AuthzServer, spire: LocalSvidIssuer
+) -> None:
+    status, body = _post(authz, _form(spire.mint(INTRUDER, ISSUER), client_id=INTRUDER))
+    assert (status, body["error"]) == (401, "invalid_client")
+    assert "access_token" not in body
 
 
 def test_resource_not_allowed_for_client(authz: AuthzServer, spire: LocalSvidIssuer) -> None:

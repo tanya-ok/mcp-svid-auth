@@ -142,7 +142,7 @@ def test_delegated_grant_is_narrow_and_never_outlives_the_user() -> None:
         ),
         ({"resource": FHIR}, "invalid_target"),
         ({"actor": CLINICAL}, "invalid_target"),
-        ({"actor": INTRUDER}, "unauthorized_client"),
+        ({"actor": INTRUDER}, "invalid_client"),
         (
             {"subject": SubjectToken("u", NOTES, USER.scopes, NOW + 60, {"sub": CLINICAL})},
             "invalid_request",

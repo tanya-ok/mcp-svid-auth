@@ -40,10 +40,12 @@ published as a package.
 
 ### Fixed
 
+- A SPIFFE ID missing from the policy now gets 401 `invalid_client` instead of 400 `unauthorized_client`, as draft-ietf-oauth-spiffe-client-auth-03 section 3.1 requires. Clients that matched the old code must change.
 - `notes.search_upstream` replaces its cached upstream token once when the upstream answers 401 `invalid_token`, for example after the issuer restarted with an ephemeral signing key. A 403 or a second 401 is returned unchanged.
 
 ### Changed
 
+- SPIRE server and agent images in the lab updated from 1.15.3 to 1.16.1; the configuration files did not need changes.
 - `mcp-svid-authz` requires one key source: `--signing-key-file`, a transit signer, or the explicit `--dev-ephemeral-signing-key`. Per-process ephemeral keys made replicas publish different JWKS. The lab passes the development flag.
 - `docs/production-readiness.md` lists closed and remaining gaps. README, security notes, package description and the Beta classifier describe the project by what it does; it is stated as not yet production-ready.
 - The source archive is built from an explicit path allowlist.

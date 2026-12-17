@@ -11,7 +11,7 @@ The table below is the short view. [Threat model (STPA-Sec)](threat-model.md) de
 |---|---|---|
 | Static key leak | No static keys. Access tokens live 5 min; SVID maximum is 5 min, with 60s SVIDs in the demo. | A stolen access token works until expiry. |
 | Token replay to another server | `aud` bound to one resource. Each server checks `aud` equals its own URI. | None within one issuer. |
-| JWT-SVID replay to authz | SVID `aud` must be the issuer only. Maximum SVID lifetime 5 min; demo TTL 60s. Default `--svid-replay reject`: `jti` required, each `(sub, jti)` accepted once. | The container demo runs `allow-reuse-within-lifetime` because the SPIRE 1.15.3 agent re-serves cached SVIDs; there a stolen SVID mints tokens until it expires. In `reject` mode the seen-set is in memory and per process, and a stolen, unused SVID still works once. |
+| JWT-SVID replay to authz | SVID `aud` must be the issuer only. Maximum SVID lifetime 5 min; demo TTL 60s. Default `--svid-replay reject`: `jti` required, each `(sub, jti)` accepted once. | The container demo runs `allow-reuse-within-lifetime` because the SPIRE 1.16.1 agent re-serves cached SVIDs; there a stolen SVID mints tokens until it expires. In `reject` mode the seen-set is in memory and per process, and a stolen, unused SVID still works once. |
 | SVID harvesting by a malicious resource | The agent mints SVIDs only for issuers on its `--trusted-issuer` allowlist. An issuer named in Protected Resource Metadata that is not on the list is refused, and logged as `issuer_refused`, before any request to it and before any SVID fetch. Exact match after scheme, host and default port normalization; no prefix match. | The allowlist is per process, not per resource. |
 | Discovery SSRF | Every URL the agent fetches or sends a credential to (resource, issuer, `token_endpoint`, tool call) must be `https` and resolve only to public addresses. The default transport connects to a checked address with the original TLS identity and ignores proxy environment variables. Refused URLs get no request. | `--allow-http` and `--allow-private-network` relax these checks for dev and log `url_policy_relaxed` on stderr at startup; the container demo needs both. Injected HTTP factories must enforce equivalent address checks. |
 | Workload impersonation | SPIRE Kubernetes namespace/ServiceAccount selectors; copied labels are denied. | Cluster operators and those allowed to use an authorized ServiceAccount can assume its identity. |
@@ -41,7 +41,7 @@ The table below is the short view. [Threat model (STPA-Sec)](threat-model.md) de
 | `reject` mode: `(sub, jti)` not seen before | 401 `invalid_client` | Each SVID is used once (RFC 7523 section 3) |
 | `reject` mode: replay cache has room | 503 `temporarily_unavailable` | Memory is bounded and a full cache fails closed |
 | `client_id`, if sent, equals `sub` | 401 `invalid_client` | No identity mismatch between parameters |
-| SPIFFE ID in policy | 400 `unauthorized_client` | Only allowlisted workloads get tokens |
+| SPIFFE ID in policy | 401 `invalid_client` | Only allowlisted workloads get tokens |
 | Resource allowed for that SPIFFE ID | 400 `invalid_target` | Per-server allowlist |
 | `scope` present, well formed, subset of grant | 400 `invalid_scope` | Least privilege, no implicit default scope |
 | Trust bundle fetch fails | 503 `temporarily_unavailable` | Fails closed without leaking details |
@@ -55,7 +55,7 @@ Error descriptions returned to the client are fixed strings. Audit diagnostics u
 | Mode | `jti` | Reuse of one SVID | Use when |
 |---|---|---|---|
 | `reject` (default) | Required | 401 `invalid_client` on the second use | The SVID source mints a fresh `jti` per fetch and never re-serves an SVID |
-| `allow-reuse-within-lifetime` | Optional, validated if present | Accepted until `exp` | The SVID source caches SVIDs, as the SPIRE 1.15.3 agent does. Explicit opt-out |
+| `allow-reuse-within-lifetime` | Optional, validated if present | Accepted until `exp` | The SVID source caches SVIDs, as the SPIRE 1.16.1 agent does. Explicit opt-out |
 
 In `reject` mode:
 
@@ -65,10 +65,10 @@ In `reject` mode:
 - The cache defaults to 10,000 live entries globally and 1,000 per verified subject. Both limits are configurable. Exhaustion gets 503 `temporarily_unavailable`; live entries are never evicted to admit another assertion. Quotas reduce one caller's impact but do not guarantee availability against several authorized callers.
 - Without `--state-store-url` the seen-set is in memory and per process: several authz replicas, or a restart, each start with their own empty set. With a Valkey or Redis store every replica shares one set, the size limits above are replaced by the store memory limit (`noeviction`), and a store error refuses the request with 503.
 
-SPIRE 1.15.3, tested 2026-09-27:
+SPIRE 1.16.1, tested 2026-12-17:
 
 - JWT-SVIDs carry no `jti` by default. With `-jwtSVIDIncludeJTI` on the registration entry, the server adds a random `jti` to each SVID it mints (`pkg/server/credtemplate/builder.go`).
-- The entry flag is documented to also bypass the agent JWT-SVID cache. In 1.15.3 it does not: the agent drops the attribute when it syncs entries (`additionalAttributesFromProto` in `pkg/agent/client/util.go` copies only `DisableX509SvidPrefetch`). Three fetches in a row from one workload returned the same token and the same `jti`.
+- The entry flag is documented to also bypass the agent JWT-SVID cache. In 1.16.1 it does not: the agent drops the attribute when it syncs entries (`additionalAttributesFromProto` in `pkg/agent/client/util.go` copies only `DisableX509SvidPrefetch`). Three fetches in a row from one workload returned the same token and the same `jti`.
 - So under `reject`, the first token request from a workload succeeds and every later one within the cached SVID lifetime gets `client assertion replayed`. The demo therefore sets `--svid-replay=allow-reuse-within-lifetime` in `deploy/kubernetes/services.yaml` and keeps `-jwtSVIDIncludeJTI` in `scripts/kubernetes_demo.py`.
 
 Residual risk in `allow-reuse-within-lifetime`: a JWT-SVID stolen from the agent, the workload or the wire mints access tokens at authz until it expires, up to `--max-svid-lifetime` (300s). Each allow audit line carries `svid_jti_sha256=<digest prefix>`, so reuse of one SVID is visible in the audit trail, but it is not blocked. Switch back to `reject` once the SVID source yields a fresh `jti` per fetch.
@@ -79,7 +79,7 @@ Residual risk in `allow-reuse-within-lifetime`: a JWT-SVID stolen from the agent
 |---|---|
 | SIGHUP | Reload now, even if the content is unchanged |
 | File content changes (SHA-256), checked every `--policy-poll-seconds` (default 5s, 0 disables) | Reload |
-| Reloaded file is unreadable or invalid | Fail closed: every token request gets `unauthorized_client` until a valid file loads |
+| Reloaded file is unreadable or invalid | Fail closed: every token request gets `invalid_client` until a valid file loads |
 
 Each reload writes an audit line with `decision` `policy_reload`, the first 16 hex characters of the file hash and the client count, or the exception type on failure.
 
@@ -154,7 +154,7 @@ The token endpoint accepts `grant_type=urn:ietf:params:oauth:grant-type:token-ex
 | Gap | Effect | Where |
 |---|---|---|
 | Bearer token theft | Without DPoP, a stolen Bearer token is usable until it expires (5 min) or its `jti` appears in the revocation file. Call limits are shared only with `--state-store-url`. | `revocation.py`, `state.py` |
-| JWT-SVID reuse allowed in the demo | `allow-reuse-within-lifetime`: a stolen SVID mints tokens until it expires (max 300s). Needed because the SPIRE 1.15.3 agent re-serves cached SVIDs. | `deploy/kubernetes/services.yaml` |
+| JWT-SVID reuse allowed in the demo | `allow-reuse-within-lifetime`: a stolen SVID mints tokens until it expires (max 300s). Needed because the SPIRE 1.16.1 agent re-serves cached SVIDs. | `deploy/kubernetes/services.yaml` |
 | JWT-SVID seen-set without a store | `reject` mode without `--state-store-url`: replicas or a restart forget seen `jti` values. A store restart without persistence has the same effect. | `ReplayCache`, `state.py` |
 | Development signing key | `--dev-ephemeral-signing-key` (lab only) keeps keys in memory: replicas disagree and a restart loses old keys. Production uses `--signing-key-file` or a transit signer. No cloud KMS adapter. | `AuthzServer`, `signing_keys.py`, `signers.py` |
 | Checkpoint storage trust | Links detect internal edits but not tail truncation. A separately trusted terminal checkpoint detects suffix deletion and chain replacement. An Ed25519 signed checkpoint, verified with `--checkpoint-public-key`, also detects a checkpoint the attacker rebuilt, and with `--min-sequence` or `--min-records` an older genuine one. No managed external log storage. See [Audit integrity](audit.md). | `audit.py` |
@@ -176,7 +176,7 @@ instructions. See [Runtime](runtime.md).
 
 ## Compatibility boundary
 
-The JWT-SVID exchange is a supported subset of draft -02. The local Workload API bundle lookup is a deliberate alternative the draft does not recommend for general interoperability. Generic MCP Client Credentials authentication and native gateway SPIFFE support do not imply support for this exchange. See [Compatibility](compatibility.md).
+The JWT-SVID exchange is a supported subset of draft -03. The local Workload API bundle lookup is a deliberate alternative the draft does not recommend for general interoperability. Generic MCP Client Credentials authentication and native gateway SPIFFE support do not imply support for this exchange. See [Compatibility](compatibility.md).
 
 ## Cost and planned rotation
 

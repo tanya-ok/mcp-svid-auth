@@ -22,7 +22,7 @@ Every step must have the expected process exit and structured outcome. Missing o
 |---|---|---|
 | 1 | Allowlisted research workload on notes-a | Read and write succeed with the requested scopes |
 | 2 | Read-only token on notes-b | Read succeeds; write receives 403 `insufficient_scope` |
-| 3 | Intruder with a valid SVID | Token endpoint denies `unauthorized_client` |
+| 3 | Intruder with a valid SVID | Token endpoint denies with 401 `invalid_client`; the audit reason is the policy, not the assertion |
 | 4 | Token for notes-a replayed to notes-b | Both calls receive 401; audit records `InvalidAudienceError` |
 | 5 | Another pod copies the research label using its own ServiceAccount | It receives the intruder identity and is denied an OAuth token |
 | 6 | Rogue resource names an untrusted issuer | Client emits `issuer_refused`, before fetching an SVID for that issuer |

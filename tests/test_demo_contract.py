@@ -22,7 +22,7 @@ def test_missing_calls_never_pass(output: str) -> None:
 )
 def test_unexpected_denial_or_success_never_pass(rows: list[dict[str, Any]]) -> None:
     with pytest.raises(DemoError):
-        check_denial(rows, "unauthorized_client")
+        check_denial(rows, "401 invalid_client")
 
 
 def test_wrong_process_exit_is_failure_without_raw_output(monkeypatch: Any) -> None:
