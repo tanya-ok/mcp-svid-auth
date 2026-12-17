@@ -50,7 +50,8 @@ class Policy:
         """Return the scopes to issue, or raise AuthError."""
         resources = self.grants.get(spiffe_id)
         if resources is None:
-            raise AuthError("unauthorized_client", "SPIFFE ID is not allowlisted")
+            # draft-ietf-oauth-spiffe-client-auth-03 section 3.1: no such registered client.
+            raise AuthError("invalid_client", "SPIFFE ID is not allowlisted", 401)
         allowed = resources.get(resource.rstrip("/"))
         if allowed is None:
             raise AuthError("invalid_target", "resource not allowed for this SPIFFE ID")

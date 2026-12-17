@@ -3,7 +3,7 @@
 | Reference | Used for |
 |---|---|
 | [MCP authorization spec, revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) | Protected Resource Metadata, resource indicators, audience validation, no token passthrough. Current revision as of 2026-09-26. |
-| [draft-ietf-oauth-spiffe-client-auth](https://datatracker.ietf.org/doc/draft-ietf-oauth-spiffe-client-auth/) | JWT-SVID as OAuth client assertion. Checked against -02: assertion type `urn:ietf:params:oauth:client-assertion-type:jwt-spiffe`, metadata value `spiffe_jwt`, issuer as sole SVID audience. |
+| [draft-ietf-oauth-spiffe-client-auth](https://datatracker.ietf.org/doc/draft-ietf-oauth-spiffe-client-auth/) | JWT-SVID as OAuth client assertion. Checked against -03: assertion type `urn:ietf:params:oauth:client-assertion-type:jwt-spiffe`, metadata value `spiffe_jwt`, issuer as sole SVID audience. |
 | [RFC 8707: Resource Indicators for OAuth 2.0](https://www.rfc-editor.org/rfc/rfc8707) | `resource` parameter, audience-bound tokens |
 | [RFC 9728: OAuth 2.0 Protected Resource Metadata](https://www.rfc-editor.org/rfc/rfc9728) | `/.well-known/oauth-protected-resource` on the MCP server |
 | [RFC 9068: JWT Profile for OAuth 2.0 Access Tokens](https://www.rfc-editor.org/rfc/rfc9068) | Access token format, `typ` `at+jwt` |

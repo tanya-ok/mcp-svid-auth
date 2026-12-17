@@ -136,11 +136,9 @@ def wait_for_restart_key(*, timeout: float = 120) -> None:
         time.sleep(1)
 
 
-def check_denial(rows: list[dict[str, Any]], code: str) -> None:
+def check_denial(rows: list[dict[str, Any]], error: str) -> None:
     require(
-        len(rows) == 1
-        and rows[0].get("event") == "token_denied"
-        and rows[0].get("error") == f"400 {code}",
+        len(rows) == 1 and rows[0].get("event") == "token_denied" and rows[0].get("error") == error,
         "token denial mismatch",
     )
 
@@ -201,6 +199,17 @@ def audit_lines(service: str) -> list[str]:
     return [line for line in output.splitlines() if is_audit_record(line)]
 
 
+def check_unlisted(service: str) -> None:
+    """invalid_client also covers bad assertions, so the audit reason must name the policy."""
+    reason = "invalid_client: SPIFFE ID is not allowlisted"
+    before = sum(reason in line for line in audit_lines("authz"))
+    check_denial(agent(service=service, expected=2), "401 invalid_client")
+    require(
+        sum(reason in line for line in audit_lines("authz")) == before + 1,
+        "unlisted identity audit absent",
+    )
+
+
 def scenarios(record: Any) -> None:  # noqa: PLR0915 - numbered demonstration
     check_calls(agent(), A, RW, [("notes.search", "welcome"), ("notes.write", "stored note #")])
     record(1, "allowlisted read and write")
@@ -214,7 +223,7 @@ def scenarios(record: Any) -> None:  # noqa: PLR0915 - numbered demonstration
         ],
     )
     record(2, "per-tool scope denial")
-    check_denial(agent(service="agent-intruder", expected=2), "unauthorized_client")
+    check_unlisted("agent-intruder")
     record(3, "unlisted identity denied")
     check_calls(
         agent(extra=["--steal-token", B]),
@@ -230,7 +239,7 @@ def scenarios(record: Any) -> None:  # noqa: PLR0915 - numbered demonstration
         "wrong-audience audit absent",
     )
     record(4, "cross-resource replay denied")
-    check_denial(agent(service="agent-impostor", expected=2), "unauthorized_client")
+    check_unlisted("agent-impostor")
     record(5, "copied labels do not impersonate another ServiceAccount")
     rogue = agent("https://notes-rogue:8103/mcp", "notes:read", expected=2)
     require(len(rogue) == 1 and rogue[0].get("event") == "issuer_refused", "issuer refusal absent")
@@ -299,7 +308,7 @@ def scenarios(record: Any) -> None:  # noqa: PLR0915 - numbered demonstration
                     rows = agent(B, "notes:read", expected=2, extra=["--call", SEARCH])
                 except DemoError:
                     continue
-                check_denial(rows, "invalid_target")
+                check_denial(rows, "400 invalid_target")
                 break
         else:
             raise DemoError("grant was not revoked before the deadline")

@@ -79,7 +79,7 @@ def test_token_form_has_a_streaming_byte_and_field_limit(authz: AuthzServer) -> 
 def test_authorization_precedes_replay_allocation(
     authz: AuthzServer, spire: LocalSvidIssuer
 ) -> None:
-    assert _post(authz, _form(spire.mint(INTRUDER, ISSUER)))[0] == 400
+    assert _post(authz, _form(spire.mint(INTRUDER, ISSUER)))[0] == 401
     assert len(authz.replay_cache) == 0
     assert _post(authz, _form(spire.mint(RESEARCH, ISSUER), scope="unknown"))[0] == 400
     assert len(authz.replay_cache) == 0

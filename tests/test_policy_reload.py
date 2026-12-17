@@ -75,7 +75,7 @@ def test_removed_grant_denies_new_tokens(
     policy_file.write_text(yaml.safe_dump(WITHOUT_RESEARCH), encoding="utf-8")
     assert server.reload_policy() is True
     status, body = _token(server, spire)
-    assert (status, body["error"]) == (400, "unauthorized_client")
+    assert (status, body["error"]) == (401, "invalid_client")
     assert _token(server, spire, READER)[0] == 200
     assert _reloads(tmp_path)[0].startswith("loaded sha256=")
     assert _reloads(tmp_path)[0].endswith("clients=1")
@@ -86,8 +86,8 @@ def test_invalid_file_fails_closed_until_fixed(
 ) -> None:
     policy_file.write_text("- not a mapping\n", encoding="utf-8")
     assert server.reload_policy() is True
-    assert _token(server, spire)[1]["error"] == "unauthorized_client"
-    assert _token(server, spire, READER)[1]["error"] == "unauthorized_client"
+    assert _token(server, spire)[1]["error"] == "invalid_client"
+    assert _token(server, spire, READER)[1]["error"] == "invalid_client"
     policy_file.write_text(yaml.safe_dump(POLICY), encoding="utf-8")
     assert server.reload_policy() is True
     assert _token(server, spire)[0] == 200
@@ -101,7 +101,7 @@ def test_missing_file_fails_closed(
 ) -> None:
     policy_file.unlink()
     assert server.reload_policy() is True
-    assert _token(server, spire)[1]["error"] == "unauthorized_client"
+    assert _token(server, spire)[1]["error"] == "invalid_client"
     assert _reloads(tmp_path) == ["failed: FileNotFoundError; denying all token requests"]
 
 

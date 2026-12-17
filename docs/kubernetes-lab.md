@@ -295,6 +295,7 @@ New instance, `svid-spire-1161`, with SPIRE server and agent 1.16.1, the bridge 
 | Stage | Result |
 |---|---|
 | Fresh stack, `make demo` | 22 of 22 passed |
+| `make down`, then a fresh `make demo` with the `invalid_client` correction | 22 of 22 passed |
 | SPIRE configuration | `server.conf` and `agent.conf` unchanged; both containers started with no restarts |
 | Agent ID | `/spire/agent/k8s_psat/security-lab/<node uid>`, which satisfies the path rule added in SPIRE 1.16.0 |
 | SVID cache | Three fetches returned one assertion with one `jti`, as on 1.15.3 |

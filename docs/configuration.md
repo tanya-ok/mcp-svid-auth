@@ -247,7 +247,7 @@ Decision order:
 
 | Condition | Error |
 |---|---|
-| SPIFFE ID not listed | `unauthorized_client` |
+| SPIFFE ID not listed | `invalid_client` |
 | Resource not listed for that ID | `invalid_target` |
 | Requested scopes not a subset of the listed scopes | `invalid_scope` |
 

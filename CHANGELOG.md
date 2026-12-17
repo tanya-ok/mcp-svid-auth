@@ -40,6 +40,7 @@ published as a package.
 
 ### Fixed
 
+- A SPIFFE ID missing from the policy now gets 401 `invalid_client` instead of 400 `unauthorized_client`, as draft-ietf-oauth-spiffe-client-auth-03 section 3.1 requires. Clients that matched the old code must change.
 - `notes.search_upstream` replaces its cached upstream token once when the upstream answers 401 `invalid_token`, for example after the issuer restarted with an ephemeral signing key. A 403 or a second 401 is returned unchanged.
 
 ### Changed

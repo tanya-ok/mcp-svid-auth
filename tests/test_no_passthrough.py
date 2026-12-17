@@ -230,7 +230,7 @@ async def test_upstream_failure_is_a_fixed_tool_error(tmp_path: Path) -> None:
         )
     assert outcome.startswith("tool error:")
     assert "upstream credential unavailable" in outcome
-    assert "unauthorized_client" not in outcome
+    assert "invalid_client" not in outcome
 
 
 def test_upstream_tool_declares_a_scope() -> None:

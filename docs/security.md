@@ -41,7 +41,7 @@ The table below is the short view. [Threat model (STPA-Sec)](threat-model.md) de
 | `reject` mode: `(sub, jti)` not seen before | 401 `invalid_client` | Each SVID is used once (RFC 7523 section 3) |
 | `reject` mode: replay cache has room | 503 `temporarily_unavailable` | Memory is bounded and a full cache fails closed |
 | `client_id`, if sent, equals `sub` | 401 `invalid_client` | No identity mismatch between parameters |
-| SPIFFE ID in policy | 400 `unauthorized_client` | Only allowlisted workloads get tokens |
+| SPIFFE ID in policy | 401 `invalid_client` | Only allowlisted workloads get tokens |
 | Resource allowed for that SPIFFE ID | 400 `invalid_target` | Per-server allowlist |
 | `scope` present, well formed, subset of grant | 400 `invalid_scope` | Least privilege, no implicit default scope |
 | Trust bundle fetch fails | 503 `temporarily_unavailable` | Fails closed without leaking details |
@@ -79,7 +79,7 @@ Residual risk in `allow-reuse-within-lifetime`: a JWT-SVID stolen from the agent
 |---|---|
 | SIGHUP | Reload now, even if the content is unchanged |
 | File content changes (SHA-256), checked every `--policy-poll-seconds` (default 5s, 0 disables) | Reload |
-| Reloaded file is unreadable or invalid | Fail closed: every token request gets `unauthorized_client` until a valid file loads |
+| Reloaded file is unreadable or invalid | Fail closed: every token request gets `invalid_client` until a valid file loads |
 
 Each reload writes an audit line with `decision` `policy_reload`, the first 16 hex characters of the file hash and the client count, or the exception type on failure.
 
@@ -176,7 +176,7 @@ instructions. See [Runtime](runtime.md).
 
 ## Compatibility boundary
 
-The JWT-SVID exchange is a supported subset of draft -02. The local Workload API bundle lookup is a deliberate alternative the draft does not recommend for general interoperability. Generic MCP Client Credentials authentication and native gateway SPIFFE support do not imply support for this exchange. See [Compatibility](compatibility.md).
+The JWT-SVID exchange is a supported subset of draft -03. The local Workload API bundle lookup is a deliberate alternative the draft does not recommend for general interoperability. Generic MCP Client Credentials authentication and native gateway SPIFFE support do not imply support for this exchange. See [Compatibility](compatibility.md).
 
 ## Cost and planned rotation
 
