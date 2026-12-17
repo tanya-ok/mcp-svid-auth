@@ -29,7 +29,7 @@ make interop
 
 The test proves interoperability with this adapter, not built-in SPIFFE support in generic OAuth SDKs. The harness uses `LocalSvidIssuer`, not SPIRE. `make demo` independently exercises the real Workload API source. The example is a local compatibility fixture, not a hardened general network client; use the Python client's address-bound transport when evaluating its URL security controls.
 
-The Python client uses `mcp==2.2.0` and `httpx2==2.13.1` from `uv.lock`; the live demo pins SPIRE server and agent **1.15.3** by digest. Consult the lock files for all transitive versions. Supported Python minimum is 3.12; the publication validation ran on Python 3.13, not every supported interpreter.
+The Python client uses `mcp==2.2.0` and `httpx2==2.13.1` from `uv.lock`; the live demo pins SPIRE server and agent **1.16.1** by digest. Consult the lock files for all transitive versions. Supported Python minimum is 3.12; the publication validation ran on Python 3.13, not every supported interpreter.
 
 ## Where a gateway fits
 

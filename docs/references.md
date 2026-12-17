@@ -11,7 +11,7 @@
 | [RFC 6749: The OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749) | `client_credentials`, error codes, scope syntax, no repeated parameters |
 | [RFC 6750: Bearer Token Usage](https://www.rfc-editor.org/rfc/rfc6750) | `WWW-Authenticate` challenges, `insufficient_scope` |
 | [SPIFFE](https://spiffe.io/docs/latest/spiffe-about/overview/) | Workload identity, SPIFFE ID, JWT-SVID, Workload API |
-| [SPIRE](https://spiffe.io/docs/latest/spire-about/) | SPIFFE implementation used by the demo (1.15.3) |
+| [SPIRE](https://spiffe.io/docs/latest/spire-about/) | SPIFFE implementation used by the demo (1.16.1) |
 | [py-spiffe](https://github.com/HewlettPackard/py-spiffe) | Python Workload API client (`spiffe` package) |
 | [Model Context Protocol Python SDK](https://github.com/modelcontextprotocol/python-sdk) | MCP server and client (`mcp` 2.x) |
 | [draft-sharif-agent-audit-trail](https://datatracker.ietf.org/doc/draft-sharif-agent-audit-trail/) | Audit hash chain construction (`prev_hash`, `parent_record_id`, JCS plus SHA-256). Checked against -05. |

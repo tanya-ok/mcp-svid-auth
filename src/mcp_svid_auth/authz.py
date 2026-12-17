@@ -86,7 +86,7 @@ MAX_TOKEN_REQUEST_BYTES = 16_384
 TOKEN_EXCHANGE_GRANT = "urn:ietf:params:oauth:grant-type:token-exchange"  # noqa: S105 - URN
 ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token"  # noqa: S105 - URN
 # reject: jti required, each (sub, jti) accepted once. allow-reuse-within-lifetime: jti optional and
-# not tracked, for SVID sources that cache and re-serve one SVID (SPIRE 1.15.3 agent, see docs).
+# not tracked, for SVID sources that cache and re-serve one SVID (SPIRE 1.16.1 agent, see docs).
 SVID_REPLAY_MODES = ("reject", "allow-reuse-within-lifetime")
 DEFAULT_SVID_REPLAY = "reject"
 _MAX_JTI_LENGTH = 256

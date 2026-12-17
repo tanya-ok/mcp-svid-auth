@@ -44,6 +44,7 @@ published as a package.
 
 ### Changed
 
+- SPIRE server and agent images in the lab updated from 1.15.3 to 1.16.1; the configuration files did not need changes.
 - `mcp-svid-authz` requires one key source: `--signing-key-file`, a transit signer, or the explicit `--dev-ephemeral-signing-key`. Per-process ephemeral keys made replicas publish different JWKS. The lab passes the development flag.
 - `docs/production-readiness.md` lists closed and remaining gaps. README, security notes, package description and the Beta classifier describe the project by what it does; it is stated as not yet production-ready.
 - The source archive is built from an explicit path allowlist.

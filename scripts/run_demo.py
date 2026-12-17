@@ -423,7 +423,7 @@ def main() -> None:
     report: dict[str, Any] = {
         "version": 1,
         "timestamp": datetime.now(UTC).isoformat(),
-        "spire": "1.15.3",
+        "spire": "1.16.1",
         "svid_ttl_seconds": 60,
         "backend": "lima-kubernetes-containerd",
         "results": [],

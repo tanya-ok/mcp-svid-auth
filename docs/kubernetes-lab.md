@@ -270,8 +270,8 @@ go, and a rerun of the Headlamp and identity checks.
 
 Primary references: [k3s CNCF project](https://www.cncf.io/projects/k3s/),
 [k3s release and embedded versions](https://github.com/k3s-io/k3s/releases/tag/v1.37.1+k3s1),
-[SPIRE PSAT attestation](https://github.com/spiffe/spire/blob/v1.15.3/doc/plugin_server_nodeattestor_k8s_psat.md),
-[SPIRE Kubernetes workload attestation](https://github.com/spiffe/spire/blob/v1.15.3/doc/plugin_agent_workloadattestor_k8s.md).
+[SPIRE PSAT attestation](https://github.com/spiffe/spire/blob/v1.16.1/doc/plugin_server_nodeattestor_k8s_psat.md),
+[SPIRE Kubernetes workload attestation](https://github.com/spiffe/spire/blob/v1.16.1/doc/plugin_agent_workloadattestor_k8s.md).
 
 ## Validation on 2026-12-02
 
@@ -287,3 +287,16 @@ Same instance, `svid-prod-lab`, with the bridge (revision `edb26dc`) and a copy 
 With the FHIR checkout unmodified the gateway exits at start with `scope_configuration_invalid`: `deploy/kubernetes/fhir-gateway.mjs` lists 3 tools in `toolScopes` and the server registers 15. After that is fixed, the probe is denied with a record-authorization error: the gateway grant names one synthetic record and `probe_fhir.py` asks for `demo-001`. The passing runs used a copy with every registered tool listed in `toolScopes` as `fhir:read`, and the grant changed to `demo-001`. The checkout itself was not edited; the same two changes are needed upstream.
 
 Valkey and OpenBao were exercised in the same VM, as containers pinned by digest (Valkey 9.2.1, OpenBao 2.7.3), through small wrapper scripts named `valkey-server` and `bao` so the existing tests started them unchanged. The state-store suite passed 9 of 9 on Valkey and the transit suite 10 of 10 on OpenBao (4 of them start a server). These are single-node dev servers: no HA, no persistence and no TLS to OpenBao were tested.
+
+## Validation on 2026-12-17
+
+New instance, `svid-spire-1161`, with SPIRE server and agent 1.16.1, the bridge at `f808a3f` and an unmodified FHIR checkout at `e4eae63`.
+
+| Stage | Result |
+|---|---|
+| Fresh stack, `make demo` | 22 of 22 passed |
+| SPIRE configuration | `server.conf` and `agent.conf` unchanged; both containers started with no restarts |
+| Agent ID | `/spire/agent/k8s_psat/security-lab/<node uid>`, which satisfies the path rule added in SPIRE 1.16.0 |
+| SVID cache | Three fetches returned one assertion with one `jti`, as on 1.15.3 |
+
+Not run: the Headlamp viewer in a browser and the ZITADEL identity profile.

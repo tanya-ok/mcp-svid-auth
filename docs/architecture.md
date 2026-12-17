@@ -41,7 +41,7 @@ flowchart LR
 | `metrics` | none | Prometheus text from audit decisions and dependency gauges. |
 | `files` | none | Descriptor-based, size-capped, no-follow reads of key and config files. |
 | `dpop` | none | RFC 9449 proofs, proof verification and replay store. |
-| `deploy/` | `make demo` | SPIRE server and agent 1.15.3, registration entries, the services, eighteen asserted scenarios. |
+| `deploy/` | `make demo` | SPIRE server and agent 1.16.1, registration entries, the services, eighteen asserted scenarios. |
 
 ## Upstream calls without token passthrough
 
