@@ -111,7 +111,7 @@ fall back to a cloud service or imply complete retrieval when a source is absent
 - mcp-spiffe-bridge: workload transport integration where needed.
 - hipaa-fhir-mcp: synthetic domain example behind the security boundary.
 - ecs-contract: infrastructure/application ownership contracts.
-- it-grc (IT GRC, not yet public): pushes executed lab evidence into CISO
+- it-grc (IT GRC): pushes executed lab evidence into CISO
   Assistant CE as the GRC system of record; approval stays a human decision.
 
 Use a private registry with stable project IDs and local path bindings. Do not

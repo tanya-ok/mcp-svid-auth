@@ -125,7 +125,8 @@ def test_host_audit_does_not_require_the_container_tls_helper() -> None:
     if not probe.is_file():
         pytest.skip("The optional FHIR lab repository is not present")
     result = subprocess.run(
-        [sys.executable, "-I", str(probe), "audit"],
+        # spiffe references DSA types at import, which cryptography 51 warns about.
+        [sys.executable, "-I", "-W", "ignore:DSA is deprecated", str(probe), "audit"],
         input="",
         text=True,
         capture_output=True,

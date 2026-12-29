@@ -194,9 +194,9 @@ containerd. The VM has 2 CPUs and 4 GiB memory, mounts only the three security
 repositories read-only, and is started explicitly. SPIRE uses projected-token
 node attestation and namespace/ServiceAccount workload selectors. The FHIR gateway
 loads mcp-spiffe-bridge and authenticates the peer over real mTLS before checking
-its resource-bound OAuth token. mcp-spiffe-bridge is not yet published, so the lab
-is not reproducible from public sources; the offline [quickstart](quickstart.md)
-path needs only this repository. See [shared lab](kubernetes-lab.md).
+its resource-bound OAuth token. The lab needs sibling checkouts of the
+public mcp-spiffe-bridge and hipaa-fhir-mcp repositories; the offline
+[quickstart](quickstart.md) path needs only this repository. See [shared lab](kubernetes-lab.md).
 
 The VM and cluster operator control this boundary. Workloads do not receive a
 container runtime API socket or Kubernetes API credentials. The legacy Podman compatibility path was retired on 2026-10-13.

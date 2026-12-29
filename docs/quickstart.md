@@ -1,8 +1,8 @@
 # Quickstart
 
 The primary path uses this repository only. It runs the tests, a local end-to-end
-demo, the packaging checks and the documentation build without SPIRE, a VM or any
-unpublished component. The full Kubernetes lab is optional and documented
+demo, the packaging checks and the documentation build without SPIRE, a VM or a
+sibling repository. The full Kubernetes lab is optional and documented
 separately below.
 
 ## Requirements
@@ -48,12 +48,12 @@ uv run --locked --only-group docs zensical build --strict --clean
 
 The site is generated under ignored `site/`. A strict build validates the site; it does not deploy it.
 
-## Full Kubernetes lab (requires unpublished components)
+## Full Kubernetes lab (requires sibling repositories)
 
 !!! note "Not reproducible from this repository alone"
-    The integrated lab needs a sibling checkout of `mcp-spiffe-bridge`, which is
-    not yet published, and of
-    [`hipaa-fhir-mcp`](https://github.com/tanya-ok/hipaa-fhir-mcp). The recorded
+    The integrated lab needs sibling checkouts of
+    [`mcp-spiffe-bridge`](https://github.com/tanya-ok/mcp-spiffe-bridge) and
+    [`hipaa-fhir-mcp`](https://github.com/tanya-ok/hipaa-fhir-mcp). All three repositories are public. A run from clean public checkouts on another machine has not been recorded. The recorded
     lab results are evidence from the maintainer's environment.
 
 | Need | For |
