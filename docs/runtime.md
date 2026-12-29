@@ -12,8 +12,8 @@ broader CNCF Landscape or Linux Foundation membership alone is insufficient.
 | [Podman Container Tools](https://www.cncf.io/projects/podman-container-tools/) | Buildah builds OCI images locally; Skopeo supports image inspection |
 
 The default is the [shared Kubernetes security lab](kubernetes-lab.md), with three
-security repositories and no ECS services. The lab requires `mcp-spiffe-bridge`,
-which is not yet published; the [quickstart](quickstart.md) offline path does not. The driver reads the existing service
+security repositories and no ECS services. The lab requires sibling checkouts of
+`mcp-spiffe-bridge` and `hipaa-fhir-mcp`; the [quickstart](quickstart.md) offline path does not. The driver reads the existing service
 inventory and creates native Kubernetes objects. It uses neither Docker nor a
 Compose provider. The historically named OCI build files and image registries do
 not select a container runtime.
@@ -52,9 +52,9 @@ are staged; no Git history, task databases or credentials are copied.
 | Project | Local execution | Container path |
 |---|---|---|
 | mcp-svid-auth | Python checks and CLI | Shared Lima/k3s/containerd lab |
-| mcp-spiffe-bridge (not yet published) | Node.js library and TLS demo | Embedded in the shared FHIR gateway |
+| mcp-spiffe-bridge | Node.js library and TLS demo | Embedded in the shared FHIR gateway |
 | hipaa-fhir-mcp | Node.js stdio and Desktop bundle | Shared FHIR namespace |
-| it-grc (not yet public) | Python standard-library bridge and CLI | CISO Assistant CE on k3s in its own `it-grc` Lima VM |
+| it-grc | Python standard-library bridge and CLI | CISO Assistant CE on k3s in its own `it-grc` Lima VM |
 | ecs-contract | Independent Python CLI and AWS ECS | Separate `ecs-contract` Lima/containerd VM |
 | engineering-os | Node.js retrieval and dashboard, local Beads | No container required |
 

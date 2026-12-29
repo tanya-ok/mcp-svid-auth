@@ -110,9 +110,9 @@ make package    # local wheel + source archive; no publication
 
 Optional local anonymization denylist: put one term per line in `tests/denylist.txt` (git-ignored). `tests/test_no_identifiers.py` then fails on any match in the tree or history.
 
-### Full Kubernetes lab (requires unpublished components)
+### Full Kubernetes lab (requires sibling repositories)
 
-The integrated lab is not reproducible from this repository alone. It needs a sibling checkout of `mcp-spiffe-bridge`, which is not yet published, and of [`hipaa-fhir-mcp`](https://github.com/tanya-ok/hipaa-fhir-mcp). On macOS it also needs [Lima](https://www.cncf.io/projects/lima/) 2.2.1+. The demo scenarios below were recorded in that lab. The Lima instance name defaults to `security-lab`; set `LAB_VM` to use another, and `SVID_LAB_REPO_MCP_SPIFFE_BRIDGE` and `SVID_LAB_REPO_HIPAA_FHIR_MCP` to point at other checkouts. See [shared security lab](docs/kubernetes-lab.md) and [CNCF runtime](docs/runtime.md).
+The integrated lab needs sibling checkouts of [`mcp-spiffe-bridge`](https://github.com/tanya-ok/mcp-spiffe-bridge) and [`hipaa-fhir-mcp`](https://github.com/tanya-ok/hipaa-fhir-mcp). All three repositories are public. A run from clean public checkouts on another machine has not been recorded. On macOS it also needs [Lima](https://www.cncf.io/projects/lima/) 2.2.1+. The demo scenarios below were recorded in that lab. The Lima instance name defaults to `security-lab`; set `LAB_VM` to use another, and `SVID_LAB_REPO_MCP_SPIFFE_BRIDGE` and `SVID_LAB_REPO_HIPAA_FHIR_MCP` to point at other checkouts. See [shared security lab](docs/kubernetes-lab.md) and [CNCF runtime](docs/runtime.md).
 
 ```sh
 make runtime-up   # dedicated Lima Kubernetes/containerd VM: 2 CPUs, 4 GiB memory
@@ -124,8 +124,8 @@ make runtime-stop # release VM CPU/memory only when no sibling project needs it
 For the lab's read-only interface, run `make ui` and open [Security lab](http://127.0.0.1:4466/c/main/security-lab). It shows services, trust relationships, permissions, safe audit outcomes and the latest demo verdicts. See [Headlamp interface](docs/headlamp-ui.md) for access limits and shutdown commands.
 
 `make down` removes only owned Security Lab resources. If another project shares
-this VM, retain the VM instead of running `make runtime-stop`. IT GRC (`it-grc`,
-not yet public) runs CISO Assistant Community edition in its own Lima VM, not in
+this VM, retain the VM instead of running `make runtime-stop`. IT GRC
+([`it-grc`](https://github.com/tanya-ok/it-grc)) runs CISO Assistant Community edition in its own Lima VM, not in
 this lab, and takes the lab's demo report as its input.
 
 ## Demo scenarios

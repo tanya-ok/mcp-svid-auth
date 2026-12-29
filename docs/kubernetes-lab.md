@@ -4,9 +4,10 @@ This local proof of concept connects `mcp-svid-auth`, `mcp-spiffe-bridge` and
 `hipaa-fhir-mcp`. `ecs-contract` is excluded. It does not deploy a cloud cluster.
 The [Headlamp interface](headlamp-ui.md) provides a local read-only view.
 
-!!! note "Requires components that are not yet published"
-    `mcp-spiffe-bridge` is not yet published, so this lab cannot be reproduced
-    from public sources. The [quickstart](quickstart.md) single-repository path
+!!! note "Requires sibling repositories"
+    This lab needs checkouts of [`mcp-spiffe-bridge`](https://github.com/tanya-ok/mcp-spiffe-bridge)
+    and [`hipaa-fhir-mcp`](https://github.com/tanya-ok/hipaa-fhir-mcp).
+    All three repositories are public. A run from clean public checkouts on another machine has not been recorded. The [quickstart](quickstart.md) single-repository path
     (tests, local end-to-end demo, packaging and interoperability) needs no lab.
     Results on this page are recorded evidence from the maintainer's environment.
 
@@ -66,8 +67,7 @@ containerd socket nor a Podman socket is mounted into SPIRE or application pods.
 
 ## Start, inspect and stop
 
-Check out the three security repositories as siblings; `mcp-spiffe-bridge` is
-not yet published, so this step requires maintainer access. Install Lima 2.2.1+ and
+Check out the three security repositories as siblings. Install Lima 2.2.1+ and
 the root project's locked Python dependencies. The VM mounts only those three
 repositories, read-only, and does not share home directories or SSH credentials.
 

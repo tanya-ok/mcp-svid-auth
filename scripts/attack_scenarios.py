@@ -259,7 +259,7 @@ def audit_evidence(w: World) -> dict[str, Any]:
     }
 
 
-# Delegation (RFC 8693 semantics): design check, not wired into the token endpoint.
+# Delegation (RFC 8693 semantics): in-process design check. The endpoint path is tested separately.
 
 
 @dataclass(frozen=True)
@@ -365,7 +365,7 @@ RESIDUAL = [
     "The injected directive is delivered to the agent unchanged; nothing detects or strips it.",
     "Inside its grant the agent can still be steered: it may read every note notes:read allows.",
     "Data the agent already holds can leave through any channel outside these MCP servers.",
-    "Delegation is a design check; the token endpoint does not implement token exchange.",
+    "Delegation here is a design check; the opt-in token endpoint path is not exercised.",
 ]
 
 
